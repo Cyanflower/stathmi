@@ -1,0 +1,55 @@
+# Node
+node_modules/
+*.log
+dist/
+.turbo/
+.eslintcache
+.tsbuildinfo
+apps/**/.tsbuild/
+
+# Env
+.env
+.env.*
+apps/**/.env
+packages/**/.env
+
+# Runtime
+packages/resources/**
+!packages/resources/**/.gitkeep
+apps/backend/config/**
+!apps/backend/config/.gitkeep
+ecosystem.config.cjs
+*.sh
+*.conf
+*.service
+
+# Editor
+.DS_Store
+.idea/
+.vscode/
+.cursor/
+.cursorrules
+.claude/
+
+# personal doc
+migration/
+exports/
+*.pid
+*.pgid
+AGENTS.md
+CLAUDE.md
+DEPLOY.md
+
+# Notices
+notices/
+
+# Local backups / temp
+backups/
+logs/
+*.bak*
+*.orig
+*.rej
+*.swp
+*.swo
+*~
+*.tsbuildinfo

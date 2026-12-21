@@ -1,0 +1,61 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: opz-backend
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      - CMD_TYPE=backend
+      - NODE_ENV=production
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - database_default  # 连接 PostgreSQL
+      - opz-srv_default   # 连接 Redis 和 Meilisearch
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  syncer:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: opz-syncer
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      - CMD_TYPE=syncer
+      - NODE_ENV=production
+      - MEILI_SEED_ON_START=true
+    networks:
+      - database_default  # 连接 PostgreSQL
+      - opz-srv_default   # 连接 Redis 和 Meilisearch
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    container_name: opz-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+# 连接到现有网络
+networks:
+  database_default:
+    external: true
+  opz-srv_default:
+    external: true
